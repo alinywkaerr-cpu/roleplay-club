@@ -12,7 +12,8 @@ export default async function handler(req, res) {
       name,
       work,
       version = "",
-      notes = ""
+      notes = "",
+      category = ""
     } = req.body || {};
 
     const clean = (value, max = 500) =>
@@ -24,6 +25,7 @@ export default async function handler(req, res) {
     const characterWork = clean(work, 180);
     const characterVersion = clean(version, 180);
     const extraNotes = clean(notes, 1000);
+    const characterCategory = clean(category, 100);
 
     if (!characterName || !characterWork) {
       return res.status(400).json({
@@ -49,10 +51,10 @@ export default async function handler(req, res) {
     // Несколько поисковых запросов, чтобы лучше находить
     // сведения о речи, поведении и привычках персонажа.
     const queries = [
-      `"${characterName}" "${characterWork}" character personality biography`,
-      `"${characterName}" "${characterWork}" quotes dialogue speech mannerisms writing style chat messages capitalization punctuation abbreviations`,
-      `"${characterName}" "${characterWork}" habits hobbies behavior daily routine`,
-      `"${characterName}" "${characterWork}" official character profile`
+      `"${characterName}" "${characterWork}" "${characterCategory}" character personality biography`,
+      `"${characterName}" "${characterWork}" "${characterCategory}" quotes dialogue speech mannerisms writing style chat messages capitalization punctuation abbreviations`,
+      `"${characterName}" "${characterWork}" "${characterCategory}" habits hobbies behavior daily routine`,
+      `"${characterName}" "${characterWork}" "${characterCategory}" official character profile`
     ];
 
     const searchResults = await Promise.all(
@@ -131,7 +133,7 @@ ${source.content}`
 
 Составь максимально полезное и подробное досье персонажа на русском языке.
 
-Используй предоставленные результаты поиска. Учитывай точное произведение, версию, сезон, маршрут, часть и адаптацию.
+Используй предоставленные результаты поиска. Учитывай выбранную категорию: ${characterCategory || "не указана"}. Учитывай точное произведение, версию, сезон, маршрут, часть и адаптацию. Категория является обязательным ограничением: не переноси сведения о персонажах из других категорий и одноимённых героев из других вселенных.
 
 ОСОБОЕ ВНИМАНИЕ УДЕЛИ ПОЛЯМ «МАНЕРА РЕЧИ», «СТИЛЬ ПЕРЕПИСКИ» И «ПРИВЫЧКИ».
 
@@ -217,6 +219,7 @@ ${source.content}`
 
     const userPrompt = `
 ПЕРСОНАЖ: ${characterName}
+КАТЕГОРИЯ / ВСЕЛЕННАЯ: ${characterCategory || "Не указана"}
 ПРОИЗВЕДЕНИЕ: ${characterWork}
 ВЕРСИЯ / ЧАСТЬ / АДАПТАЦИЯ: ${characterVersion || "Не указана"}
 ДОПОЛНИТЕЛЬНО: ${extraNotes || "Нет"}
