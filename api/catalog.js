@@ -12,7 +12,7 @@ async function searchWikidata(query) {
     search: query,
     language: "ru",
     format: "json",
-    limit: "10"
+    limit: "50"
   });
 
   const response = await fetch(url);
@@ -39,7 +39,7 @@ async function searchFilmTv(query) {
     search: query,
     language: "ru",
     format: "json",
-    limit: "10"
+    limit: "50"
   });
 
   const response = await fetch(url);
@@ -101,7 +101,7 @@ async function searchVndb(query) {
     body: JSON.stringify({
       filters: ["search", "=", query],
       fields: "id,name,original,description,image.url,vns.title",
-      results: 10,
+      results: 50,
       sort: "searchrank"
     })
   });
@@ -129,7 +129,7 @@ async function searchRomanceClub(query) {
     list: "search",
     srsearch: query,
     srnamespace: "0",
-    srlimit: "15",
+    srlimit: "50",
     format: "json"
   });
 
@@ -207,8 +207,10 @@ export default async function handler(req, res) {
   try {
     let results = [];
 
-    if (source === "wikidata") {
+    if (source === "wikidata" || source === "books" || source === "other") {
       results = await searchWikidata(query);
+      if (source === "books") results = results.map(item => ({ ...item, category: "Книги", source: "Wikidata — книги" }));
+      if (source === "other") results = results.map(item => ({ ...item, category: "Другое", source: "Wikidata" }));
     } else if (source === "vndb") {
       results = await searchVndb(query);
     } else if (
