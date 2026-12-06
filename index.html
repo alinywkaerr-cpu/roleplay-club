@@ -918,6 +918,17 @@ const chat=chats.find(c=>c.id===id);if(!chat)return;
 const title=prompt("Новое название переписки:",chat.title);
 if(title&&title.trim()){chat.title=title.trim();saveChats();openApp("chats")}
 }
+function clearChat(id){
+const chat=chats.find(c=>c.id===id);
+if(!chat)return;
+if(busy&&activeChatId===id){alert("Дождись завершения ответа персонажа, а затем очисти переписку.");return;}
+if(!confirm("Очистить всю переписку? Сообщения, ручная и автоматическая память этого чата будут удалены. Сам чат останется в списке. Это действие нельзя отменить."))return;
+chat.messages=[];chat.memory="";chat.autoMemory={summary:"",memories:[]};
+notifications=notifications.filter(n=>n.chatId!==id);
+saveChats();saveNotifications();
+if(activeChatId===id)renderChat();
+showToast("Переписка очищена ♡");
+}
 function deleteChat(id){
 if(!confirm("Удалить эту переписку?"))return;
 chats=chats.filter(c=>c.id!==id);notifications=notifications.filter(n=>n.chatId!==id);
@@ -968,6 +979,7 @@ ${avatarHTML(person)}
 <button class="action" onclick="editMemory()">📝 Ручная память</button>
 <button class="action" onclick="editAutoMemory()">🧠 Автопамять${chat.autoMemory?.memories?.length?` · ${chat.autoMemory.memories.length}`:""}</button>
 <button class="action" onclick="renameChat('${chat.id}')">✏️ Название</button>
+<button class="action" onclick="clearChat('${chat.id}')">🧹 Очистить чат</button>
 <button class="action" onclick="showNotifications()">🔔 ${unreadCount()||""}</button>
 </div></div>
 <div id="chatMessages">`;
