@@ -106,12 +106,12 @@ export default async function handler(req, res) {
     }
 
     const sources = Array.from(uniqueSources.values())
-      .slice(0, 16)
+      .slice(0, 10)
       .map((source, index) => ({
         id: `S${index + 1}`,
         title: source.title.slice(0, 300),
         url: source.url,
-        content: source.content.slice(0, 4500)
+        content: source.content.slice(0, 1800)
       }));
 
     if (!sources.length) {
@@ -124,7 +124,7 @@ export default async function handler(req, res) {
       `[${source.id}] ${source.title}
 URL: ${source.url}
 ${source.content}`
-    )).join("\n\n---\n\n").slice(0, 55000);
+    )).join("\n\n---\n\n").slice(0, 18000);
 
     const systemPrompt = `
 Ты — профессиональный исследователь персонажей художественных произведений.
@@ -249,7 +249,7 @@ ${sourceContext}
             }
           ],
           temperature: 0.25,
-          max_tokens: 4500,
+          max_tokens: 2200,
           response_format: {
             type: "json_object"
           }
