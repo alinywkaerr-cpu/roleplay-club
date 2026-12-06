@@ -574,7 +574,7 @@ document.getElementById("statusTime").textContent=time;
 updateTime();setInterval(updateTime,10000);
 
 function unlock(){document.getElementById("lock").style.display="none";document.getElementById("home").style.display="block"}
-function closeApp(){document.getElementById("panel").style.display="none"}
+function closeApp(){document.getElementById("panel").style.display="none";const dock=document.querySelector(".dock");if(dock)dock.style.display="flex"}
 function escapeHTML(value){
 return String(value).replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"})[char]);
 }
@@ -610,6 +610,7 @@ return !!(chat&&panel&&panel.style.display==="block"&&messages&&Array.isArray(ch
 function unreadCount(){return notifications.filter(n=>!n.read).length}
 
 function openApp(name){
+const dock=document.querySelector(".dock");if(dock)dock.style.display="none";
 const content=document.getElementById("panelContent");
 const panel=document.getElementById("panel");
 const titles={chats:"Сообщения 💬",characters:"Персонажи 🎭",social:"Pinkstagram 📸",gallery:"Галерея 🌷",music:"Melody 🎧",diary:"Дневник 📔",contacts:"Контакты 👥",settings:"Настройки ⚙️"};
