@@ -1193,6 +1193,7 @@ content:m.content
 })),
 memory:chat.memory||"",
 autoMemory:getAutoMemory(chat),
+totalMessageCount:chat.messages.length,
 group:chat.type==="group",
 participants:chat.participants||[],
 profiles:profiles
@@ -1212,7 +1213,8 @@ if(!data.reply||!String(data.reply).trim())throw new Error("ИИ прислал 
 if(data.autoMemory&&typeof data.autoMemory==="object"){
 chat.autoMemory={
 summary:typeof data.autoMemory.summary==="string"?data.autoMemory.summary:"",
-memories:Array.isArray(data.autoMemory.memories)?data.autoMemory.memories:[]
+memories:Array.isArray(data.autoMemory.memories)?data.autoMemory.memories:[],
+lastProcessedMessageCount:Number(data.autoMemory.lastProcessedMessageCount)||0
 };
 }
 
