@@ -50,7 +50,8 @@ button{border:0;cursor:pointer}
 .home-notification strong{font-size:12px;color:#634b5b}
 .home-notification p{font-size:11px;color:#92788a;margin:2px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .home-notifications-empty{font-size:11px;color:#a18495;margin:9px 0 1px}
-.dock{position:sticky;bottom:14px;margin:35px 0 0;padding:13px;background:#ffffff80;border:1px solid #fff9;border-radius:25px;display:flex;justify-content:space-around;backdrop-filter:blur(15px)}
+.home{padding-bottom:105px}
+.dock{position:fixed;z-index:120;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(calc(100% - 44px),436px);margin:0;padding:13px;background:#ffffffb8;border:1px solid #fff9;border-radius:25px;display:flex;justify-content:space-around;backdrop-filter:blur(18px);box-shadow:0 8px 28px #9d6d8930}
 .dock button{background:none;font-size:27px}
 .panel{display:none;position:absolute;inset:35px 0 0;background:#fff8fc;padding:18px;overflow:auto;border-radius:25px 25px 0 0}
 .panel h2{margin:8px 0 16px}
