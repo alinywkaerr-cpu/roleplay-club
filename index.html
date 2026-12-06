@@ -1541,8 +1541,6 @@ box.id="characterDossierBox";
 box.innerHTML=`
 <h3>✨ Заполнить досье с помощью ИИ</h3>
 <p class="note">ИИ поищет информацию в интернете, сверит найденные сведения и подготовит черновик анкеты. Ты сможешь всё проверить и отредактировать перед сохранением.</p>
-<label class="note" for="dossierName">Имя персонажа</label>
-<input class="field" id="dossierName" maxlength="120" value="${escapeHTML(character[0])}" placeholder="Имя персонажа">
 <label class="note" for="dossierWork">Произведение</label>
 <input class="field" id="dossierWork" maxlength="180" value="${escapeHTML(character[1])}" placeholder="Название произведения">
 <label class="note" for="dossierVersion">Версия, адаптация или часть</label>
@@ -1574,21 +1572,19 @@ const character=characters[index];
 if(!character)return;
 if(dossierRequestInProgress)return;
 
-const nameInput=document.getElementById("dossierName");
 const workInput=document.getElementById("dossierWork");
 const versionInput=document.getElementById("dossierVersion");
 const notesInput=document.getElementById("dossierNotes");
 const status=document.getElementById("dossierStatus");
 const button=document.getElementById("dossierSearchButton");
 
-if(!nameInput||!workInput||!status||!button)return;
+if(!workInput||!status||!button)return;
 
-const name=nameInput.value.trim();
+const name=getCharacterDisplayName(character)||character[0];
 const work=workInput.value.trim();
 const version=versionInput?.value.trim()||"";
 const notes=notesInput?.value.trim()||"";
 
-if(!name){status.textContent="Введи имя персонажа.";nameInput.focus();return}
 if(!work){status.textContent="Укажи произведение, чтобы ИИ не перепутал персонажа.";workInput.focus();return}
 
 if(currentDossierDraft&&currentDossierIndex===index){
