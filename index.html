@@ -184,6 +184,7 @@ button{border:0;cursor:pointer}
 .dossier-meta{background:#fff7fb;border-radius:13px;padding:10px;margin:8px 0;font-size:12px;line-height:1.5;color:#805b73;overflow-wrap:anywhere}
 .dossier-box button:disabled{opacity:.55;cursor:wait}
 </style>
+<link rel="stylesheet" href="/nekomi.css">
 </head>
 <body>
 <div class="phone">
@@ -211,6 +212,7 @@ button{border:0;cursor:pointer}
 <button class="app" onclick="openApp('diary')"><span class="app-icon"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M15 12h34v42H15z" fill="#fff8ec" stroke="#c8a47a" stroke-width="2"/><path d="M23 12v42M29 24h13M29 32h13M29 40h9" stroke="#d5b48e" stroke-width="2" stroke-linecap="round"/><path d="m15 12 8 5 8-5" fill="#edcfae"/></svg></span>Дневник</button>
 <button class="app" onclick="openApp('contacts')"><span class="app-icon"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="24" cy="23" r="9" fill="#d9e7fa" stroke="#8ba9d0" stroke-width="2"/><circle cx="43" cy="25" r="8" fill="#f5dce9" stroke="#d49bb7" stroke-width="2"/><path d="M8 52c1-11 7-17 16-17s15 6 16 17M33 52c1-10 5-15 11-15s11 5 12 15" fill="#fff" stroke="#9eb4d4" stroke-width="2" stroke-linecap="round"/></svg></span>Контакты</button>
 <button class="app" onclick="openApp('settings')"><span class="app-icon"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="22" fill="#fff" stroke="#b5a3b4" stroke-width="2"/><circle cx="32" cy="32" r="8" fill="#e8dce8" stroke="#b5a3b4" stroke-width="2"/><path d="M32 10v8m0 28v8M10 32h8m28 0h8M16 16l6 6m20 20 6 6m0-32-6 6M22 42l-6 6" stroke="#b5a3b4" stroke-width="4" stroke-linecap="round"/></svg></span>Настройки</button>
+<button class="app" onclick="openApp('nekomi')"><span class="app-icon" style="background:linear-gradient(145deg,#fff8fc,#efc8df)"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M12 27 17 9l14 11L46 9l6 18c4 17-5 29-20 29S8 44 12 27Z" fill="#fff" stroke="#cf8eae" stroke-width="2.5" stroke-linejoin="round"/><path d="M20 33h.5m23 0h.5" stroke="#8f6079" stroke-width="4" stroke-linecap="round"/><path d="m29 40 3 2 3-2" fill="none" stroke="#c27e9f" stroke-width="2" stroke-linecap="round"/><path d="M17 25 21 14l9 8m16 3-4-11-9 8" fill="#f3c9dc" stroke="#cf8eae" stroke-width="1.5"/></svg></span>NEKOMI</button>
 </div>
 <div class="dock">
 <button onclick="openApp('chats')"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="12" width="48" height="36" rx="13" fill="#fff" stroke="#d88eae" stroke-width="2"/><path d="M17 25h30M17 33h22M25 49l-8 7v-9" fill="none" stroke="#bd6f94" stroke-width="3" stroke-linecap="round"/><circle cx="47" cy="40" r="5" fill="#f3b4cf"/></svg></button>
@@ -1916,5 +1918,6 @@ openCharacterProfile(newIndex);
 
 /* ===== КОНЕЦ ===== */
 </script>
+<script src="/nekomi.js"></script>
 </body>
 </html>
