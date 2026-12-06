@@ -562,6 +562,7 @@ html='<div class="lock-notification-empty">♡ Новых уведомлений
 }
 box.innerHTML=html;
 }
+renderLockNotifications();
 function updateTime(){
 const now=new Date();
 const time=now.toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"});
