@@ -30,7 +30,7 @@ button{border:0;cursor:pointer}
 .widget p{font-size:13px;color:#88677c;margin:7px 0 0}
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:23px 10px}
 .app{display:flex;flex-direction:column;align-items:center;gap:7px;background:none;color:#513e4c;font-size:11px}
-.app-icon{position:relative;width:58px;height:58px;border-radius:19px;background:linear-gradient(145deg,#fff,#f4d3e3);display:grid;place-items:center;font-size:27px;box-shadow:0 5px 13px #9d6d8933;border:1px solid #ffffffb8}
+.app-icon{position:relative;width:62px;height:62px;border-radius:19px;background:linear-gradient(145deg,#fff,#f8e9f1);display:grid;place-items:center;box-shadow:0 5px 13px #9d6d8933;border:1px solid #ffffffd9;padding:7px}.app-icon svg{width:100%;height:100%;display:block}
 .grid .app:nth-child(1) .app-icon{background:linear-gradient(145deg,#fff8fc,#f4c9df)}
 .grid .app:nth-child(2) .app-icon{background:linear-gradient(145deg,#fff8ed,#f2d5b9)}
 .grid .app:nth-child(3) .app-icon{background:linear-gradient(145deg,#fff4fa,#e9c7e9)}
@@ -39,6 +39,8 @@ button{border:0;cursor:pointer}
 .grid .app:nth-child(6) .app-icon{background:linear-gradient(145deg,#fff9f0,#f0d7b8)}
 .grid .app:nth-child(7) .app-icon{background:linear-gradient(145deg,#f5f9ff,#cbdcf3)}
 .grid .app:nth-child(8) .app-icon{background:linear-gradient(145deg,#fff,#e8dce8)}
+.dock button{width:48px;height:48px;padding:5px;border-radius:15px;background:#ffffffa8;display:grid;place-items:center}.dock button svg{width:100%;height:100%}
+.lock-notifications{width:min(100%,340px);margin:10px auto 0;text-align:left;display:flex;flex-direction:column;gap:8px}.lock-notification{background:#ffffffb8;backdrop-filter:blur(14px);border:1px solid #fff;border-radius:17px;padding:11px 13px;box-shadow:0 5px 18px #9d6d8920}.lock-notification-head{display:flex;justify-content:space-between;gap:10px;font-size:11px;color:#8a687d;font-weight:700}.lock-notification p{font-size:12px;line-height:1.35;color:#684b5d;margin:5px 0 0}.lock-notification-empty{font-size:12px;color:#987b8d;text-align:center;background:#ffffff80;border-radius:15px;padding:10px}.lock-notifications button{background:#fff7fb;color:#895b78;border-radius:16px;padding:8px 13px;font-size:11px;align-self:center}
 .app-badge{position:absolute;right:-5px;top:-5px;min-width:19px;height:19px;padding:0 5px;border-radius:20px;background:#d94f79;border:2px solid #fff;color:#fff;font-size:10px;font-style:normal;font-weight:800;display:grid;place-items:center;line-height:1}
 .home-notifications{background:#ffffffb8;border:1px solid #fff;border-radius:19px;padding:12px 14px;margin:-10px 0 23px;box-shadow:0 5px 16px #9d6d8918}
 .home-notifications-head{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#805b73;font-size:12px;font-weight:700}
@@ -191,6 +193,7 @@ button{border:0;cursor:pointer}
 <div class="clock" id="clock">09:41</div>
 <h1>Roleplay Club</h1>
 <p>Твой маленький виртуальный мир ♡</p>
+<div id="lockNotifications" class="lock-notifications"></div>
 <button class="unlock" onclick="unlock()">Разблокировать →</button>
 </section>
 
@@ -198,22 +201,21 @@ button{border:0;cursor:pointer}
 <div class="greeting">Привет, дорогая ♡</div>
 <div class="subtitle">Добро пожаловать в твой мир</div>
 <div class="widget"><strong>✧ ТВОЁ ПРОСТРАНСТВО</strong><p>Здесь начинаются истории, знакомства и приключения.</p></div>
-<div id="homeNotifications" class="home-notifications"></div>
 <div class="grid">
-<button class="app" onclick="openApp('chats')"><span class="app-icon">💬<i id="homeChatBadge" class="app-badge" style="display:none"></i></span>Сообщения</button>
-<button class="app" onclick="openApp('characters')"><span class="app-icon">🎭</span>Персонажи</button>
-<button class="app" onclick="openApp('social')"><span class="app-icon">📸</span>Pinkstagram</button>
-<button class="app" onclick="openApp('gallery')"><span class="app-icon">🌷</span>Галерея</button>
-<button class="app" onclick="openApp('music')"><span class="app-icon">🎧</span>Melody</button>
-<button class="app" onclick="openApp('diary')"><span class="app-icon">📔</span>Дневник</button>
-<button class="app" onclick="openApp('contacts')"><span class="app-icon">👥</span>Контакты</button>
-<button class="app" onclick="openApp('settings')"><span class="app-icon">⚙️</span>Настройки</button>
+<button class="app" onclick="openApp('chats')"><span class="app-icon"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="12" width="48" height="36" rx="13" fill="#fff" stroke="#d88eae" stroke-width="2"/><path d="M17 25h30M17 33h22M25 49l-8 7v-9" fill="none" stroke="#bd6f94" stroke-width="3" stroke-linecap="round"/><circle cx="47" cy="40" r="5" fill="#f3b4cf"/></svg></span>Сообщения</button>
+<button class="app" onclick="openApp('characters')"><span class="app-icon"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 8 52 16v16c0 12-9 20-20 25C21 52 12 44 12 32V16z" fill="#fff4e8" stroke="#c99b69" stroke-width="2"/><path d="M32 18 36 28l11 1-8 7 2 11-9-6-9 6 2-11-8-7 11-1z" fill="#e7b77e"/></svg></span>Персонажи</button>
+<button class="app" onclick="openApp('social')"><span class="app-icon"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="9" y="9" width="46" height="46" rx="13" fill="#fff" stroke="#bd91c5" stroke-width="2"/><circle cx="32" cy="32" r="12" fill="#e7c7ed"/><circle cx="32" cy="32" r="7" fill="#fff"/><path d="m43 15 2-5m5 10 5-2" stroke="#bd91c5" stroke-width="3" stroke-linecap="round"/></svg></span>Pinkstagram</button>
+<button class="app" onclick="openApp('gallery')"><span class="app-icon"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="12" y="9" width="40" height="46" rx="8" fill="#fff" stroke="#d99ab8" stroke-width="2"/><path d="M20 9v8m24-8v8M12 22h40" stroke="#d99ab8" stroke-width="3"/><path d="M22 32h7m6 0h7m-20 9h7m6 0h7" stroke="#e8b6ce" stroke-width="4" stroke-linecap="round"/></svg></span>Галерея</button>
+<button class="app" onclick="openApp('music')"><span class="app-icon"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M26 10v29a10 10 0 1 1-6-9V18l29-6v27a10 10 0 1 1-6-9V10z" fill="#e5dafa" stroke="#9e85c7" stroke-width="2" stroke-linejoin="round"/><path d="M20 23h10" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg></span>Melody</button>
+<button class="app" onclick="openApp('diary')"><span class="app-icon"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M15 12h34v42H15z" fill="#fff8ec" stroke="#c8a47a" stroke-width="2"/><path d="M23 12v42M29 24h13M29 32h13M29 40h9" stroke="#d5b48e" stroke-width="2" stroke-linecap="round"/><path d="m15 12 8 5 8-5" fill="#edcfae"/></svg></span>Дневник</button>
+<button class="app" onclick="openApp('contacts')"><span class="app-icon"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="24" cy="23" r="9" fill="#d9e7fa" stroke="#8ba9d0" stroke-width="2"/><circle cx="43" cy="25" r="8" fill="#f5dce9" stroke="#d49bb7" stroke-width="2"/><path d="M8 52c1-11 7-17 16-17s15 6 16 17M33 52c1-10 5-15 11-15s11 5 12 15" fill="#fff" stroke="#9eb4d4" stroke-width="2" stroke-linecap="round"/></svg></span>Контакты</button>
+<button class="app" onclick="openApp('settings')"><span class="app-icon"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="22" fill="#fff" stroke="#b5a3b4" stroke-width="2"/><circle cx="32" cy="32" r="8" fill="#e8dce8" stroke="#b5a3b4" stroke-width="2"/><path d="M32 10v8m0 28v8M10 32h8m28 0h8M16 16l6 6m20 20 6 6m0-32-6 6M22 42l-6 6" stroke="#b5a3b4" stroke-width="4" stroke-linecap="round"/></svg></span>Настройки</button>
 </div>
 <div class="dock">
-<button onclick="openApp('chats')">💬</button>
-<button onclick="openApp('social')">📸</button>
-<button onclick="openApp('gallery')">🖼️</button>
-<button onclick="openApp('settings')">⚙️</button>
+<button onclick="openApp('chats')"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="12" width="48" height="36" rx="13" fill="#fff" stroke="#d88eae" stroke-width="2"/><path d="M17 25h30M17 33h22M25 49l-8 7v-9" fill="none" stroke="#bd6f94" stroke-width="3" stroke-linecap="round"/><circle cx="47" cy="40" r="5" fill="#f3b4cf"/></svg></button>
+<button onclick="openApp('social')"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="9" y="9" width="46" height="46" rx="13" fill="#fff" stroke="#bd91c5" stroke-width="2"/><circle cx="32" cy="32" r="12" fill="#e7c7ed"/><circle cx="32" cy="32" r="7" fill="#fff"/><path d="m43 15 2-5m5 10 5-2" stroke="#bd91c5" stroke-width="3" stroke-linecap="round"/></svg></button>
+<button onclick="openApp('gallery')"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="12" y="9" width="40" height="46" rx="8" fill="#fff" stroke="#d99ab8" stroke-width="2"/><path d="M20 9v8m24-8v8M12 22h40" stroke="#d99ab8" stroke-width="3"/><path d="M22 32h7m6 0h7m-20 9h7m6 0h7" stroke="#e8b6ce" stroke-width="4" stroke-linecap="round"/></svg></button>
+<button onclick="openApp('settings')"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="22" fill="#fff" stroke="#b5a3b4" stroke-width="2"/><circle cx="32" cy="32" r="8" fill="#e8dce8" stroke="#b5a3b4" stroke-width="2"/><path d="M32 10v8m0 28v8M10 32h8m28 0h8M16 16l6 6m20 20 6 6m0-32-6 6M22 42l-6 6" stroke="#b5a3b4" stroke-width="4" stroke-linecap="round"/></svg></button>
 </div>
 </section>
 
@@ -543,16 +545,21 @@ const toast=document.createElement("div");toast.id="siteToast";toast.className="
 document.body.appendChild(toast);
 clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.remove(),2600);
 }
-function renderHomeNotifications(){
-const box=document.getElementById("homeNotifications");
-const badge=document.getElementById("homeChatBadge");
-const unread=unreadCount();
-if(badge){badge.textContent=unread>9?"9+":String(unread);badge.style.display=unread?"grid":"none"}
+function renderLockNotifications(){
+const box=document.getElementById("lockNotifications");
 if(!box)return;
-const recent=notifications.slice().filter(n=>!n.read).slice(0,2);
-let html='<div class="home-notifications-head"><span>♡ УВЕДОМЛЕНИЯ'+(unread?' · '+unread:'')+'</span><button onclick="showNotifications()">Все уведомления</button></div>';
-if(!recent.length)html+='<p class="home-notifications-empty">Здесь появятся новые сообщения от персонажей ♡</p>';
-else recent.forEach(n=>{html+='<div class="home-notification"><span class="home-notification-dot"></span><div style="min-width:0;flex:1"><strong>'+escapeHTML(n.title)+'</strong><p>'+escapeHTML(n.text)+'</p></div></div>'});
+const unread=notifications.filter(n=>!n.read);
+const recent=unread.slice(0,2);
+let html="";
+if(recent.length){
+recent.forEach(n=>{
+const time=n.time?new Date(n.time).toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"}):"";
+html+='<div class="lock-notification"><div class="lock-notification-head"><span>💌 '+escapeHTML(n.title)+'</span><span>'+escapeHTML(time)+'</span></div><p>'+escapeHTML(n.text)+'</p></div>';
+});
+html+='<button onclick="unlock();setTimeout(showNotifications,50)">Все уведомления · '+unread.length+'</button>';
+}else{
+html='<div class="lock-notification-empty">♡ Новых уведомлений пока нет</div>';
+}
 box.innerHTML=html;
 }
 function updateTime(){
@@ -564,7 +571,7 @@ document.getElementById("statusTime").textContent=time;
 }
 updateTime();setInterval(updateTime,10000);
 
-function unlock(){document.getElementById("lock").style.display="none";document.getElementById("home").style.display="block";renderHomeNotifications()}
+function unlock(){document.getElementById("lock").style.display="none";document.getElementById("home").style.display="block"}
 function closeApp(){document.getElementById("panel").style.display="none"}
 function escapeHTML(value){
 return String(value).replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"})[char]);
@@ -919,12 +926,12 @@ function addNotification(chat,message){
 const person=chat.type==="private"?chat.participants[0]:chat.title;
 const notification={id:makeId(),chatId:chat.id,title:person,text:String(message||"Новое сообщение").slice(0,120),time:new Date().toISOString(),read:activeChatId===chat.id&&document.getElementById("panel").style.display==="block"};
 notifications.unshift(notification);
-notifications=notifications.slice(0,100);saveNotifications();renderHomeNotifications();
+notifications=notifications.slice(0,100);saveNotifications();renderLockNotifications();
 if(!notification.read)showToast("💌 "+person+": "+String(message||"Новое сообщение").slice(0,55));
 }
 function markChatRead(chatId){
 notifications.forEach(n=>{if(n.chatId===chatId)n.read=true});
-saveNotifications();renderHomeNotifications();
+saveNotifications();renderLockNotifications();
 }
 function showNotifications(){
 let html='<button class="back" onclick="openApp(\'chats\')">← К перепискам</button><h2>Уведомления 🔔</h2>';
@@ -941,7 +948,7 @@ html+=`<div class="notification-card ${n.read?"":"unread"}">
 }
 document.getElementById("panelContent").innerHTML=html;document.getElementById("panel").style.display="block";
 }
-function markAllNotificationsRead(){notifications.forEach(n=>n.read=true);saveNotifications();renderHomeNotifications();showNotifications()}
+function markAllNotificationsRead(){notifications.forEach(n=>n.read=true);saveNotifications();renderLockNotifications();showNotifications()}
 
 /* ===== ОТОБРАЖЕНИЕ ПЕРЕПИСКИ ===== */
 function renderChat(){
