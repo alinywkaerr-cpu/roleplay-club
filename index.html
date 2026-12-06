@@ -1612,7 +1612,7 @@ try{
 response=await fetch("/api/dossier",{
 method:"POST",
 headers:{"Content-Type":"application/json"},
-body:JSON.stringify({name,work,version,notes}),
+body:JSON.stringify({name,work,version,notes,category:character[3]||""}),
 signal:controller.signal
 });
 }finally{
