@@ -397,8 +397,7 @@ if(savedProfiles&&typeof savedProfiles==="object"&&!Array.isArray(savedProfiles)
 
 function getCharacterProfile(character){
 const key=characterKey(character);
-if(!characterProfiles[key]){
-characterProfiles[key]={
+const defaults={
 description:"",
 age:"",
 appearance:"",
@@ -408,7 +407,8 @@ chatStyle:"",
 habits:"",
 backstory:""
 };
-}
+if(!characterProfiles[key])characterProfiles[key]={};
+characterProfiles[key]={...defaults,...characterProfiles[key]};
 return characterProfiles[key];
 }
 function saveCharacterProfiles(){
@@ -1400,7 +1400,8 @@ const dossierFields=[
 {key:"age",title:"🎂 Возраст",placeholder:"Возраст персонажа"},
 {key:"appearance",title:"🪞 Внешность",placeholder:"Внешность, одежда, особенности"},
 {key:"personality",title:"💗 Характер",placeholder:"Черты характера и поведение"},
-{key:"speech",title:"💬 Манера речи",placeholder:"Как разговаривает персонаж"},
+{key:"speech",title:"💬 Манера речи",placeholder:"Словарь, речевые обороты и манера разговора"},
+{key:"chatStyle",title:"📱 Стиль переписки",placeholder:"Как персонаж пишет сообщения: заглавные/строчные буквы, пунктуация, сокращения, ошибки, длина и примеры"},
 {key:"habits",title:"🌷 Привычки и особенности",placeholder:"Привычки, интересы и особенности"},
 {key:"backstory",title:"📖 Биография и история",placeholder:"Прошлое и важные события"}
 ];
