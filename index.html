@@ -975,15 +975,14 @@ document.getElementById("panelContent").innerHTML=html;document.getElementById("
 function markAllNotificationsRead(){notifications.forEach(n=>n.read=true);saveNotifications();renderLockNotifications();showNotifications()}
 
 /* ===== ОТОБРАЖЕНИЕ ПЕРЕПИСКИ ===== */
-function openChatCharacterProfile(name){
-const index=characters.findIndex(c=>c[0]===name);
-if(index<0){showToast("Не удалось найти анкету персонажа.");return;}
+function openChatCharacterProfile(index){
+if(!Number.isInteger(index)||!characters[index]){showToast("Не удалось найти анкету персонажа.");return;}
 openCharacterProfile(index);
 }
 function renderChat(){
 const chat=getChat();if(!chat)return;
 let person=chat.type==="private"?getCharacter(chat.participants?.[0]):null;
-const characterEditButtons=chat.type==="private"?(person?`<button class="action" onclick="openChatCharacterProfile(${JSON.stringify(chat.participants[0])})">✎ Анкета персонажа</button>`:""):((chat.participants||[]).map(name=>{const character=getCharacter(name);return character?`<button class="action" onclick="openChatCharacterProfile(${JSON.stringify(name)})">✎ ${escapeHTML(getCharacterDisplayName(character))}</button>`:"";}).join(""));
+const characterEditButtons=chat.type==="private"?(person?`<button class="action" onclick="openChatCharacterProfile(${characters.indexOf(person)})">✎ Анкета персонажа</button>`:""):((chat.participants||[]).map(name=>{const character=getCharacter(name);return character?`<button class="action" onclick="openChatCharacterProfile(${characters.indexOf(character)})">✎ ${escapeHTML(getCharacterDisplayName(character))}</button>`:"";}).join(""));
 let html=`<button class="back" onclick="openApp('chats')">← К перепискам</button>
 <div class="chat-header"><div class="chat-header-top">
 ${avatarHTML(person)}
