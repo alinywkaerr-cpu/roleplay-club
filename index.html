@@ -419,6 +419,7 @@ if(savedProfiles&&typeof savedProfiles==="object"&&!Array.isArray(savedProfiles)
 function getCharacterProfile(character){
 const key=characterKey(character);
 const defaults={
+displayName:"",
 description:"",
 age:"",
 appearance:"",
@@ -439,6 +440,7 @@ function openCharacterProfile(index){
 const character=characters[index];
 if(!character)return;
 const profile=getCharacterProfile(character);
+const displayName=profile.displayName||character[0];
 const src=getAvatar(character);
 const avatar=src?`<img src="${escapeHTML(src)}" alt="">`:escapeHTML(character[2]||"♡");
 const content=document.getElementById("panelContent");
@@ -446,7 +448,7 @@ content.innerHTML=`
 <button class="back" onclick="openApp('characters')">← К персонажам</button>
 <div class="profile-cover">
 <div class="profile-main-avatar">${avatar}</div>
-<h2>${escapeHTML(character[0])}</h2>
+<h2>${escapeHTML(displayName)}</h2>
 <p>${escapeHTML(character[1])}</p>
 <p>${escapeHTML(character[3])}</p>
 <div class="profile-buttons">
@@ -455,6 +457,11 @@ content.innerHTML=`
 </div>
 </div>
 <p class="profile-hint">♡ Здесь можно собрать полное досье на персонажа. Изменения сохраняются на этом устройстве.</p>
+<div class="profile-section">
+<h3>✧ Имя персонажа</h3>
+<input class="field" id="profile-displayName" maxlength="60" placeholder="Имя персонажа" value="${escapeHTML(displayName)}">
+<p class="note">Это имя будет отображаться в каталоге и переписках. Исходная карточка персонажа останется привязана к этому досье.</p>
+</div>
 <div class="profile-section">
 <h3>✧ Краткое описание</h3>
 <textarea id="profile-description" placeholder="Кто этот персонаж? Чем он занимается?">${escapeHTML(profile.description)}</textarea>
@@ -498,10 +505,11 @@ function saveCharacterProfile(index){
 const character=characters[index];
 if(!character)return;
 const profile=getCharacterProfile(character);
-["description","age","appearance","personality","speech","chatStyle","habits","backstory"].forEach(field=>{
+["displayName","description","age","appearance","personality","speech","chatStyle","habits","backstory"].forEach(field=>{
 const input=document.getElementById("profile-"+field);
 if(input)profile[field]=input.value.trim();
 });
+profile.displayName=(profile.displayName||character[0]).trim().slice(0,60)||character[0];
 try{
 saveCharacterProfiles();
 showToast("Профиль персонажа сохранён! ♡");
@@ -533,7 +541,8 @@ function saveCharacters(){localStorage.setItem("roleplay_custom_characters",JSON
 function saveFavorites(){localStorage.setItem("roleplay_favorites",JSON.stringify(favorites))}
 function saveAvatars(){localStorage.setItem("roleplay_character_avatars",JSON.stringify(avatarOverrides))}
 function saveNotifications(){localStorage.setItem("roleplay_notifications",JSON.stringify(notifications))}
-function getCharacter(name){return characters.find(c=>c[0]===name)}
+function getCharacter(name){return characters.find(c=>c[0]===name||(getCharacterProfile(c).displayName||c[0])===name)}
+function getCharacterDisplayName(character){return character?(getCharacterProfile(character).displayName||character[0]):""}
 function getAvatar(c){return c?(avatarOverrides[characterKey(c)]||c[4]||""):""}
 function avatarHTML(c,cls="avatar"){
 if(!c)return `<div class="${cls}">💬</div>`;
@@ -688,7 +697,7 @@ const search=catalogSearch.trim().toLowerCase();
 const filtered=characters.map((c,i)=>({c,i})).filter(({c})=>{
 const isFavorite=favorites.includes(characterKey(c));
 const categoryMatch=catalogCategory==="Все"||(catalogCategory==="Избранное"&&isFavorite)||c[3]===catalogCategory;
-const searchMatch=!search||(c[0]+" "+c[1]+" "+c[3]).toLowerCase().includes(search);
+const searchMatch=!search||(getCharacterDisplayName(c)+" "+c[0]+" "+c[1]+" "+c[3]).toLowerCase().includes(search);
 return categoryMatch&&searchMatch;
 });
 if(!filtered.length){list.innerHTML='<div class="empty">Здесь пока никого нет ♡<br>Можешь добавить персонажа самостоятельно.</div>';return}
@@ -702,7 +711,7 @@ html+=`<div class="character-card">
 <div class="character-top">
 <div class="character-avatar">${avatar}</div>
 <div class="character-info">
-<strong>${escapeHTML(c[0])}</strong>
+<strong>${escapeHTML(getCharacterDisplayName(c))}</strong>
 <small>${escapeHTML(c[1])}</small>
 <small>${escapeHTML(c[3])}</small>
 <small style="color:${inChat?"#65a17b":"#a18395"}">${inChat?"🟢 Сейчас в твоём чате":"⚪ Не в чате"}</small>
@@ -909,7 +918,8 @@ function createPrivate(index){
 const c=characters[index];
 const existing=chats.find(x=>x.type==="private"&&x.participants?.[0]===c[0]);
 if(existing){activeChatId=existing.id;markChatRead(existing.id);renderChat();return}
-const chat={id:makeId(),title:c[0],type:"private",participants:[c[0]],messages:[],memory:""};
+const displayName=getCharacterDisplayName(c);
+const chat={id:makeId(),title:displayName,type:"private",participants:[c[0]],messages:[],memory:""};
 chats.push(chat);saveChats();activeChatId=chat.id;renderChat();
 }
 function openChat(id){activeChatId=id;markChatRead(id);renderChat()}
@@ -971,8 +981,8 @@ let person=chat.type==="private"?getCharacter(chat.participants?.[0]):null;
 let html=`<button class="back" onclick="openApp('chats')">← К перепискам</button>
 <div class="chat-header"><div class="chat-header-top">
 ${avatarHTML(person)}
-<div class="chat-header-info"><strong>${escapeHTML(chat.title)}</strong>
-<small>${chat.type==="group"?"Групповой чат · "+chat.participants.length+" участника(ов)":escapeHTML(chat.participants[0])}</small>
+<div class="chat-header-info"><strong>${escapeHTML(chat.type==="private"?getCharacterDisplayName(person):chat.title)}</strong>
+<small>${chat.type==="group"?"Групповой чат · "+chat.participants.length+" участника(ов)":escapeHTML(getCharacterDisplayName(person))}</small>
 <div class="chat-presence">${chat.type==="group"?"Участники сейчас в этой переписке":"Сейчас в твоём чате"}</div></div>
 </div>
 <div class="chat-tools">
@@ -1170,7 +1180,8 @@ if(!character)continue;
 const profile=characterProfiles[characterKey(character)];
 if(!profile)continue;
 
-profiles[name]={
+const displayName=profile.displayName||character[0];
+profiles[displayName]={
 description:profile.description||"",
 age:profile.age||"",
 appearance:profile.appearance||"",
@@ -1186,7 +1197,7 @@ const response=await fetch("/api/chat",{
 method:"POST",
 headers:{"Content-Type":"application/json"},
 body:JSON.stringify({
-character:(chat.participants||[]).join(", "),
+character:(chat.participants||[]).map(name=>getCharacterDisplayName(getCharacter(name))||name).join(", "),
 messages:chat.messages.slice(-40).map(m=>({
 role:m.role,
 content:m.content
@@ -1195,7 +1206,7 @@ memory:chat.memory||"",
 autoMemory:getAutoMemory(chat),
 totalMessageCount:chat.messages.length,
 group:chat.type==="group",
-participants:chat.participants||[],
+participants:(chat.participants||[]).map(name=>getCharacterDisplayName(getCharacter(name))||name),
 profiles:profiles
 })
 });
