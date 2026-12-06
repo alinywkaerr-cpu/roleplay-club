@@ -65,6 +65,7 @@ button{border:0;cursor:pointer}
 .chat-presence{font-size:11px;color:#65a17b;margin-top:4px}
 .chat-presence:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#83c49a;margin-right:5px}
 .chat-tools{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.auto-memory-list{display:flex;flex-direction:column;gap:9px;overflow:auto;max-height:34vh;padding-right:2px}.auto-memory-item{background:#fff;border:1px solid #f0dce6;border-radius:15px;padding:11px}.auto-memory-item strong{display:block;color:#805b73;font-size:12px;margin-bottom:5px}.auto-memory-item p{margin:0;color:#493744;font-size:13px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}.auto-memory-item-actions{display:flex;gap:6px;justify-content:flex-end;margin-top:8px}.auto-memory-item-actions button{font-size:11px;padding:7px 10px}
 .composer{display:flex;gap:7px;position:sticky;bottom:0;background:#fff8fc;padding:10px 0;align-items:center}
 .composer input{min-width:0;flex:1;border:1px solid #e6c5d7;border-radius:22px;padding:13px;background:#fff;outline:none}
 .composer input:focus{border-color:#d59ab8;box-shadow:0 0 0 3px #f5e4ed}
@@ -918,7 +919,8 @@ ${avatarHTML(person)}
 <div class="chat-presence">${chat.type==="group"?"Участники сейчас в этой переписке":"Сейчас в твоём чате"}</div></div>
 </div>
 <div class="chat-tools">
-<button class="action" onclick="editMemory()">🧠 Память сюжета</button>
+<button class="action" onclick="editMemory()">📝 Ручная память</button>
+<button class="action" onclick="editAutoMemory()">🧠 Автопамять${chat.autoMemory?.memories?.length?` · ${chat.autoMemory.memories.length}`:""}</button>
 <button class="action" onclick="renameChat('${chat.id}')">✏️ Название</button>
 <button class="action" onclick="showNotifications()">🔔 ${unreadCount()||""}</button>
 </div></div>
@@ -1004,7 +1006,63 @@ function saveStoryMemory(){
 const chat=getChat(),input=document.getElementById("storyMemoryInput");if(!chat||!input)return;
 chat.memory=input.value;saveChats();closeStoryMemory();renderChat();
 }
+
 function closeStoryMemory(){const modal=document.getElementById("storyMemoryModal");if(modal)modal.remove()}
+
+/* ===== АВТОМАТИЧЕСКАЯ ПАМЯТЬ СЮЖЕТА ===== */
+function getAutoMemory(chat=getChat()){
+if(!chat)return {summary:"",memories:[]};
+if(!chat.autoMemory||typeof chat.autoMemory!=="object")chat.autoMemory={summary:"",memories:[]};
+if(typeof chat.autoMemory.summary!=="string")chat.autoMemory.summary="";
+if(!Array.isArray(chat.autoMemory.memories))chat.autoMemory.memories=[];
+return chat.autoMemory;
+}
+function editAutoMemory(){
+const chat=getChat();if(!chat)return;
+const memory=getAutoMemory(chat);
+closeAutoMemory();
+const overlay=document.createElement("div");
+overlay.id="autoMemoryModal";
+overlay.style.cssText="position:fixed;inset:0;z-index:2100;background:#49374488;display:flex;align-items:center;justify-content:center;padding:14px";
+const entries=memory.memories.map((item,index)=>{
+const category=escapeHTML(item.category||"Событие");
+const content=escapeHTML(item.text||"");
+return `<div class="auto-memory-item"><strong>${category}</strong><p>${content}</p><div class="auto-memory-item-actions"><button class="action" onclick="editAutoMemoryItem(${index})">✏️ Изменить</button><button class="action" onclick="deleteAutoMemoryItem(${index})">🗑️ Удалить</button></div></div>`;
+}).join("");
+overlay.innerHTML=`
+<div style="width:100%;max-width:460px;max-height:90vh;background:#fff8fc;border:1px solid #f2d9e6;border-radius:24px;padding:17px;box-shadow:0 12px 40px #49374444;display:flex;flex-direction:column;gap:10px" onclick="event.stopPropagation()">
+<div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><strong style="font-size:19px;color:#68465b">🧠 Автоматическая память</strong><button onclick="closeAutoMemory()" style="background:#f5e4ed;color:#805b73;border-radius:50%;width:34px;height:34px;font-size:19px">×</button></div>
+<p class="note" style="margin:0">ИИ сам сохраняет важные события, отношения, обещания и незавершённые линии этой переписки. Ты можешь всё проверить и исправить ♡</p>
+<label style="font-size:13px;font-weight:700;color:#805b73">Краткое резюме истории</label>
+<textarea id="autoMemorySummary" placeholder="Пока резюме не создано. Оно появится после следующих ответов ИИ..." style="width:100%;min-height:105px;max-height:22vh;resize:vertical;overflow-y:auto;border:1px solid #e6c5d7;border-radius:15px;padding:12px;background:white;color:#493744;font:inherit;font-size:14px;line-height:1.5;outline:none">${escapeHTML(memory.summary)}</textarea>
+<div style="display:flex;align-items:center;justify-content:space-between"><strong style="font-size:14px;color:#805b73">Воспоминания (${memory.memories.length})</strong><button class="primary" onclick="saveAutoMemorySummary()">💗 Сохранить резюме</button></div>
+<div class="auto-memory-list">${entries||'<div class="empty">Пока нет отдельных воспоминаний. Они будут появляться по мере развития сюжета ♡</div>'}</div>
+<p class="note" style="margin:0">Если удаляешь факт полностью, проверь также резюме выше. Новые сообщения могут снова подтвердить событие.</p>
+<button class="action" onclick="closeAutoMemory()">Закрыть</button>
+</div>`;
+overlay.addEventListener("click",closeAutoMemory);document.body.appendChild(overlay);
+}
+function saveAutoMemorySummary(){
+const chat=getChat(),input=document.getElementById("autoMemorySummary");if(!chat||!input)return;
+const memory=getAutoMemory(chat);memory.summary=input.value.trim().slice(0,5000);saveChats();
+showToast("Резюме автопамяти сохранено ♡");
+}
+function editAutoMemoryItem(index){
+const chat=getChat();if(!chat)return;
+const memory=getAutoMemory(chat),item=memory.memories[index];if(!item)return;
+const value=prompt("Измени это воспоминание:",item.text||"");
+if(value===null)return;
+if(!value.trim()){alert("Воспоминание не может быть пустым. Для удаления используй кнопку «Удалить».");return}
+item.text=value.trim().slice(0,1000);saveChats();editAutoMemory();
+}
+function deleteAutoMemoryItem(index){
+const chat=getChat();if(!chat)return;
+const memory=getAutoMemory(chat),item=memory.memories[index];if(!item)return;
+if(!confirm("Удалить это воспоминание из автоматической памяти?"))return;
+memory.memories.splice(index,1);saveChats();editAutoMemory();
+}
+function closeAutoMemory(){const modal=document.getElementById("autoMemoryModal");if(modal)modal.remove()}
+
 
 /* ===== РЕДАКТИРОВАНИЕ И УДАЛЕНИЕ СООБЩЕНИЙ ===== */
 async function editMessage(index){
@@ -1075,6 +1133,7 @@ role:m.role,
 content:m.content
 })),
 memory:chat.memory||"",
+autoMemory:getAutoMemory(chat),
 group:chat.type==="group",
 participants:chat.participants||[],
 profiles:profiles
@@ -1090,6 +1149,13 @@ throw new Error("Сервер вернул некорректный ответ."
 
 if(!response.ok)throw new Error(data.error||"Ошибка сервера");
 if(!data.reply||!String(data.reply).trim())throw new Error("ИИ прислал пустой ответ");
+
+if(data.autoMemory&&typeof data.autoMemory==="object"){
+chat.autoMemory={
+summary:typeof data.autoMemory.summary==="string"?data.autoMemory.summary:"",
+memories:Array.isArray(data.autoMemory.memories)?data.autoMemory.memories:[]
+};
+}
 
 chat.messages.push({
 role:"assistant",
