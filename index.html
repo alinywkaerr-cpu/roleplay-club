@@ -404,6 +404,7 @@ age:"",
 appearance:"",
 personality:"",
 speech:"",
+chatStyle:"",
 habits:"",
 backstory:""
 };
@@ -451,7 +452,12 @@ content.innerHTML=`
 </div>
 <div class="profile-section">
 <h3>💬 Манера речи</h3>
-<textarea id="profile-speech" placeholder="Как разговаривает? Какие слова использует? Есть ли любимые выражения?">${escapeHTML(profile.speech)}</textarea>
+<textarea id="profile-speech" placeholder="Словарный запас, любимые слова, речевые особенности, обращение к собеседнику...">${escapeHTML(profile.speech)}</textarea>
+</div>
+<div class="profile-section">
+<h3>📱 Стиль переписки</h3>
+<textarea id="profile-chatStyle" style="min-height:130px" placeholder="Как именно персонаж пишет сообщения? Например: всегда с маленькой буквы; без точек; сокращает слова; пишет формально и грамотно; короткими фразами; отправляет по одному простому слову; допускает характерные ошибки. Укажи конкретные примеры его сообщений.">${escapeHTML(profile.chatStyle||"")}</textarea>
+<p class="note">ИИ будет соблюдать регистр, пунктуацию, сокращения, грамотность, длину и привычный формат сообщений персонажа.</p>
 </div>
 <div class="profile-section">
 <h3>🌷 Привычки и особенности</h3>
@@ -471,7 +477,7 @@ function saveCharacterProfile(index){
 const character=characters[index];
 if(!character)return;
 const profile=getCharacterProfile(character);
-["description","age","appearance","personality","speech","habits","backstory"].forEach(field=>{
+["description","age","appearance","personality","speech","chatStyle","habits","backstory"].forEach(field=>{
 const input=document.getElementById("profile-"+field);
 if(input)profile[field]=input.value.trim();
 });
@@ -1118,6 +1124,7 @@ age:profile.age||"",
 appearance:profile.appearance||"",
 personality:profile.personality||"",
 speech:profile.speech||"",
+chatStyle:profile.chatStyle||"",
 habits:profile.habits||"",
 backstory:profile.backstory||""
 };
