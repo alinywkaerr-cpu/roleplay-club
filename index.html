@@ -1777,6 +1777,143 @@ if(area)area.innerHTML="";
 if(status)status.textContent="Черновик отменён. Твоя анкета не изменилась.";
 }
 
+
+/* ===== ЕДИНЫЙ ПОИСК ПЕРСОНАЖЕЙ ===== */
+let universalCharacterResults=[];
+let universalSearchBusy=false;
+
+function renderCharacterCatalog(){
+const content=document.getElementById("panelContent");
+if(!content)return;
+content.innerHTML=`
+<style>
+.universal-search-box{background:linear-gradient(145deg,#fff0f6,#f9e3ed);border:1px solid #efd0df;border-radius:22px;padding:15px;margin:14px 0}
+.universal-search-row{display:flex;gap:8px;align-items:center}
+.universal-search-row select{width:43%;min-width:0;flex-shrink:0}
+.universal-search-row input{flex:1;min-width:0}
+.universal-search-results{margin-top:12px}
+.universal-result-meta{font-size:12px;color:#98758a;margin-top:4px;line-height:1.45}
+.universal-result-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}
+.universal-result-actions button{flex:1;min-width:120px}
+</style>
+<p class="note">Ищи персонажей из разных миров в одном месте. Выбери вселенную, введи имя и посмотри все найденные варианты ♡</p>
+<div class="universal-search-box">
+<h3 style="margin:0 0 10px;color:#805b73">🔎 Большой поиск персонажей</h3>
+<div class="universal-search-row">
+<select class="field" id="universalSearchCategory" aria-label="Вселенная">
+<option value="romanceclub">Клуб Романтики</option>
+<option value="vndb">Визуальные новеллы</option>
+<option value="wikidata">Игры</option>
+<option value="anilist">Аниме и манга</option>
+<option value="movies">Фильмы и сериалы</option>
+<option value="books">Книги</option>
+<option value="other">Другое</option>
+</select>
+<input class="field" id="universalSearchName" maxlength="100" placeholder="Имя персонажа..." onkeydown="if(event.key==='Enter')searchUniversalCharacters()">
+</div>
+<button class="primary" id="universalSearchButton" style="width:100%;margin-top:8px" onclick="searchUniversalCharacters()">Найти персонажей ♡</button>
+<div class="dossier-status" id="universalSearchStatus">Выбери категорию и введи имя. Поиск покажет до 50 совпадений из выбранной вселенной.</div>
+<div class="universal-search-results" id="universalSearchResults"></div>
+</div>
+<button class="primary" onclick="showAddCharacter()">＋ Добавить своего персонажа</button>
+<div id="characterList"></div>`;
+renderCharacterList();
+}
+
+async function searchUniversalCharacters(){
+const category=document.getElementById("universalSearchCategory")?.value||"romanceclub";
+const input=document.getElementById("universalSearchName");
+const status=document.getElementById("universalSearchStatus");
+const resultsBox=document.getElementById("universalSearchResults");
+const button=document.getElementById("universalSearchButton");
+const query=input?.value.trim();
+if(!query){status.textContent="Сначала введи имя персонажа ♡";input?.focus();return}
+if(universalSearchBusy)return;
+universalSearchBusy=true;
+button.disabled=true;button.textContent="Ищем...";
+status.textContent="Ищем совпадения в выбранной вселенной. Это может занять немного времени...";
+resultsBox.innerHTML="";
+try{
+let found=[];
+if(category==="anilist"){
+const gql=`query ($search: String!) {
+Page(perPage: 50) {
+characters(search: $search, sort: SEARCH_MATCH) {
+id name { full native } image { large }
+media(perPage: 5, sort: POPULARITY_DESC) { nodes { title { romaji english } } }
+}
+}
+}`;
+const response=await fetch("https://graphql.anilist.co",{
+method:"POST",
+headers:{"Content-Type":"application/json","Accept":"application/json"},
+body:JSON.stringify({query:gql,variables:{search:query}}),
+signal:AbortSignal.timeout(25000)
+});
+const data=await response.json();
+if(!response.ok)throw new Error(data.errors?.[0]?.message||"AniList временно недоступен");
+found=(data.data?.Page?.characters||[]).map(item=>({
+id:"anilist-"+item.id,
+name:item.name?.full||item.name?.native||"",
+description:item.name?.native&&item.name.native!==item.name.full?"Имя на японском/оригинальном языке: "+item.name.native:"",
+image:item.image?.large||"",
+source:"AniList",
+category:"Аниме и манга",
+game:(item.media?.nodes||[]).map(m=>m.title?.english||m.title?.romaji).filter(Boolean).join(" / "),
+url:"https://anilist.co/character/"+item.id
+}));
+}else{
+const response=await fetch("/api/catalog?source="+encodeURIComponent(category)+"&query="+encodeURIComponent(query));
+let data={};try{data=await response.json()}catch(e){throw new Error("Сервер вернул некорректный ответ.")}
+if(!response.ok)throw new Error(data.error||"Ошибка поиска. Проверь api/catalog.js.");
+found=Array.isArray(data.results)?data.results:[];
+}
+universalCharacterResults=found;
+if(!found.length){status.textContent="Совпадений не найдено. Попробуй другое написание имени или проверь выбранную категорию.";return}
+status.textContent="Найдено результатов: "+found.length+" ♡"+(found.length>=50?" Показаны первые 50 совпадений.":"");
+resultsBox.innerHTML=found.map((item,index)=>{
+const name=item.name||"Без имени";
+const work=item.game||item.work||item.category||"Произведение не уточнено";
+const description=item.description||"Дополнительное описание пока не найдено.";
+const emoji=category==="romanceclub"?"💗":category==="vndb"?"📖":category==="anilist"?"🌸":category==="movies"?"🎬":category==="wikidata"?"🎮":category==="books"?"📚":"♡";
+return `<div class="catalog-source-result">
+${item.image?`<img src="${escapeHTML(item.image)}" alt="" loading="lazy">`:`<div class="character-avatar">${emoji}</div>`}
+<div class="catalog-source-result-info">
+<strong>${escapeHTML(name)}</strong>
+<small>${escapeHTML(description)}</small>
+<div class="universal-result-meta">Произведение: ${escapeHTML(work)} · Источник: ${escapeHTML(item.source||category)}</div>
+<div class="universal-result-actions">
+<button class="primary" onclick="addUniversalCharacter(${index})">＋ Добавить в каталог</button>
+${item.url?`<button class="action" onclick="window.open('${escapeHTML(item.url)}','_blank','noopener')">Источник</button>`:""}
+</div>
+</div></div>`;
+}).join("");
+}catch(error){
+status.textContent="Не удалось выполнить поиск: "+(error.message||"неизвестная ошибка");
+}finally{
+universalSearchBusy=false;
+if(button){button.disabled=false;button.textContent="Найти персонажей ♡"}
+}
+}
+
+function addUniversalCharacter(index){
+const item=universalCharacterResults[index];
+if(!item)return;
+const name=String(item.name||"").trim();
+if(!name){showToast("У этого результата нет имени.");return}
+const category=String(item.category||document.getElementById("universalSearchCategory")?.selectedOptions?.[0]?.textContent||"Другое");
+const work=String(item.game||item.work||category).trim();
+const emoji=category==="Клуб Романтики"?"💗":category==="Визуальные новеллы"?"📖":category==="Игры"?"🎮":category==="Аниме и манга"?"🌸":category==="Фильмы и сериалы"?"🎬":category==="Книги"?"📚":"♡";
+const existing=characters.findIndex(c=>c[0].toLowerCase()===name.toLowerCase()&&c[1].toLowerCase()===work.toLowerCase());
+if(existing>=0){showToast("Этот персонаж уже есть в каталоге ♡");openCharacterProfile(existing);return}
+characters.push([name,work,emoji,category,item.image||""]);
+saveCharacters();
+const newIndex=characters.length-1;
+catalogCategory="Все";catalogSearch="";
+showToast("Персонаж добавлен! Сейчас можно составить его досье ♡");
+openCharacterProfile(newIndex);
+}
+
 /* ===== КОНЕЦ ===== */
 </script>
 </body>
