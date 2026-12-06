@@ -639,7 +639,7 @@ const person=c.type==="private"?getCharacter(c.participants?.[0]):null;
 html+=`<div class="item chat">
 ${avatarHTML(person)}
 <button style="background:none;text-align:left;flex:1;color:inherit;min-width:0" onclick="openChat('${c.id}')">
-<strong>${escapeHTML(c.title)} ${unread?`<span class="notification-badge">${unread}</span>`:""}</strong>
+<strong>${escapeHTML(person?getCharacterDisplayName(person):c.title)} ${unread?`<span class="notification-badge">${unread}</span>`:""}</strong>
 <small>${c.type==="group"?"Групповой чат":"Личная переписка"} · ${c.messages.length} сообщений</small>
 <small>${last?escapeHTML(last.content.slice(0,55)):"Пока нет сообщений"}</small>
 </button>
