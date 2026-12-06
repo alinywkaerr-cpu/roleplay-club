@@ -249,10 +249,7 @@ ${sourceContext}
             }
           ],
           temperature: 0.25,
-          max_tokens: 2200,
-          response_format: {
-            type: "json_object"
-          }
+          max_tokens: 3500
         }),
         signal: AbortSignal.timeout(60000)
       }
@@ -276,12 +273,29 @@ ${sourceContext}
     let dossier;
 
     try {
-      dossier = JSON.parse(rawContent);
+      // Некоторые модели могут оборачивать JSON в Markdown-блок
+      // или добавлять короткий текст до/после объекта.
+      const cleanedContent = String(rawContent)
+        .replace(/^\uFEFF/, "")
+        .replace(/^```(?:json)?\s*/i, "")
+        .replace(/\s*```$/i, "")
+        .trim();
+
+      const firstBrace = cleanedContent.indexOf("{");
+      const lastBrace = cleanedContent.lastIndexOf("}");
+
+      if (firstBrace === -1 || lastBrace <= firstBrace) {
+        throw new Error("JSON object not found");
+      }
+
+      dossier = JSON.parse(
+        cleanedContent.slice(firstBrace, lastBrace + 1)
+      );
     } catch (error) {
       console.error("Invalid dossier JSON:", rawContent);
 
       return res.status(502).json({
-        error: "ИИ вернул некорректное досье. Попробуй ещё раз."
+        error: "ИИ не смог собрать корректное досье. Попробуй ещё раз."
       });
     }
 
