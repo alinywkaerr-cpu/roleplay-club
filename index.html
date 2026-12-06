@@ -975,9 +975,15 @@ document.getElementById("panelContent").innerHTML=html;document.getElementById("
 function markAllNotificationsRead(){notifications.forEach(n=>n.read=true);saveNotifications();renderLockNotifications();showNotifications()}
 
 /* ===== ОТОБРАЖЕНИЕ ПЕРЕПИСКИ ===== */
+function openChatCharacterProfile(name){
+const index=characters.findIndex(c=>c[0]===name);
+if(index<0){showToast("Не удалось найти анкету персонажа.");return;}
+openCharacterProfile(index);
+}
 function renderChat(){
 const chat=getChat();if(!chat)return;
 let person=chat.type==="private"?getCharacter(chat.participants?.[0]):null;
+const characterEditButtons=chat.type==="private"?(person?`<button class="action" onclick="openChatCharacterProfile(${JSON.stringify(chat.participants[0])})">✎ Анкета персонажа</button>`:""):((chat.participants||[]).map(name=>{const character=getCharacter(name);return character?`<button class="action" onclick="openChatCharacterProfile(${JSON.stringify(name)})">✎ ${escapeHTML(getCharacterDisplayName(character))}</button>`:"";}).join(""));
 let html=`<button class="back" onclick="openApp('chats')">← К перепискам</button>
 <div class="chat-header"><div class="chat-header-top">
 ${avatarHTML(person)}
@@ -986,6 +992,7 @@ ${avatarHTML(person)}
 <div class="chat-presence">${chat.type==="group"?"Участники сейчас в этой переписке":"Сейчас в твоём чате"}</div></div>
 </div>
 <div class="chat-tools">
+${characterEditButtons}
 <button class="action" onclick="editMemory()">📝 Ручная память</button>
 <button class="action" onclick="editAutoMemory()">🧠 Автопамять${chat.autoMemory?.memories?.length?` · ${chat.autoMemory.memories.length}`:""}</button>
 <button class="action" onclick="renameChat('${chat.id}')">✏️ Название</button>
