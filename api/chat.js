@@ -1,6 +1,5 @@
 
 
-
 export default async function handler(req, res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
@@ -19,6 +18,7 @@ export default async function handler(req, res) {
       messages,
       character,
       memory,
+      autoMemory,
       group,
       participants,
       profiles
@@ -36,7 +36,6 @@ export default async function handler(req, res) {
       });
     }
 
-    // Оставляем только корректные сообщения.
     const safeMessages = messages
       .filter(message =>
         message &&
@@ -62,7 +61,6 @@ export default async function handler(req, res) {
           .filter(Boolean)
       : [];
 
-    // Получаем анкеты персонажей.
     const profileData =
       profiles && typeof profiles === "object"
         ? profiles
@@ -111,6 +109,47 @@ export default async function handler(req, res) {
           : `ДОСЬЕ ПЕРСОНАЖА: ${name}\nПодробная анкета не заполнена. Не придумывай ей факты из неизвестной биографии.`;
       })
       .join("\n\n");
+
+    // Нормализуем автоматическую память конкретного чата.
+    function normalizeAutoMemory(value) {
+      const source =
+        value && typeof value === "object"
+          ? value
+          : {};
+
+      const summary =
+        typeof source.summary === "string"
+          ? source.summary.trim().slice(0, 5000)
+          : "";
+
+      const memories = Array.isArray(source.memories)
+        ? source.memories
+            .filter(item =>
+              item &&
+              typeof item.text === "string" &&
+              item.text.trim()
+            )
+            .map(item => ({
+              id:
+                typeof item.id === "string"
+                  ? item.id.slice(0, 100)
+                  : "",
+              text: item.text.trim().slice(0, 1000),
+              category:
+                typeof item.category === "string"
+                  ? item.category.slice(0, 50)
+                  : "Событие",
+              createdAt:
+                typeof item.createdAt === "string"
+                  ? item.createdAt
+                  : ""
+            }))
+        : [];
+
+      return { summary, memories };
+    }
+
+    const currentAutoMemory = normalizeAutoMemory(autoMemory);
 
     let systemContent;
 
@@ -191,14 +230,13 @@ ${characterProfiles}
 Не пиши огромные бессмысленные монологи.
 Не пересказывай действия пользователя — реагируй на них и развивай сцену.
 `;
-
     }
 
-    // Ручная память конкретной ролевой.
+    // Существующая ручная память остаётся без изменений.
     if (typeof memory === "string" && memory.trim()) {
       systemContent += `
 
-ВАЖНАЯ ПАМЯТЬ ЭТОГО СЮЖЕТА:
+ВАЖНАЯ РУЧНАЯ ПАМЯТЬ ЭТОГО СЮЖЕТА:
 
 ${memory.trim().slice(0, 12000)}
 
@@ -206,6 +244,38 @@ ${memory.trim().slice(0, 12000)}
 Не противоречь установленным фактам.
 Не переноси события из других ролевых историй.
 Если в памяти есть незавершённые события, учитывай их при продолжении.
+`;
+    }
+
+    // Автоматическая память именно этой переписки.
+    if (
+      currentAutoMemory.summary ||
+      currentAutoMemory.memories.length
+    ) {
+      systemContent += `
+
+АВТОМАТИЧЕСКАЯ ПАМЯТЬ ЭТОЙ ПЕРЕПИСКИ:
+
+КРАТКОЕ РЕЗЮМЕ ИСТОРИИ:
+${currentAutoMemory.summary || "Пока не составлено."}
+
+ВАЖНЫЕ СОХРАНЁННЫЕ ВОСПОМИНАНИЯ:
+${
+  currentAutoMemory.memories.length
+    ? currentAutoMemory.memories
+        .map((item, index) =>
+          `${index + 1}. [${item.category}] ${item.text}`
+        )
+        .join("\n")
+    : "Пока воспоминаний нет."
+}
+
+Используй эти сведения при продолжении истории.
+Считай подтверждённые события уже произошедшими.
+Учитывай отношения, обещания, секреты, договорённости и незавершённые сюжетные линии.
+Не смешивай воспоминания разных чатов.
+Не придумывай события, которых не было.
+Если старое воспоминание противоречит новому сообщению пользователя, ориентируйся на новое сообщение и не делай поспешных выводов.
 `;
     }
 
@@ -250,7 +320,208 @@ ${memory.trim().slice(0, 12000)}
       });
     }
 
-    return res.status(200).json({ reply });
+    // Обновление памяти выполняется отдельно.
+    // Если оно не сработает, обычный ответ всё равно будет сохранён.
+    let updatedAutoMemory = currentAutoMemory;
+
+    try {
+      const memoryPrompt = `
+Ты — модуль памяти ролевой истории.
+
+Твоя задача — извлекать из переписки только важные и подтверждённые факты.
+
+СОХРАНЯЙ:
+- важные события и поворотные моменты;
+- изменения отношений между персонажами;
+- обещания, договорённости и признания;
+- секреты и факты, которые персонажи узнали;
+- важные места и обстоятельства;
+- незавершённые сюжетные линии;
+- устойчивые факты о персонажах, установленные в этой истории.
+
+НЕ СОХРАНЯЙ:
+- каждую обычную реплику;
+- случайные мелочи без значения для продолжения;
+- предположения о чувствах пользователя;
+- выдуманные факты;
+- события, которые только планируются, как уже произошедшие.
+
+ПРАВИЛА:
+1. Не выдумывай ничего.
+2. Не меняй факты ради красивого резюме.
+3. Сохраняй важные старые события в новом резюме.
+4. Не удаляй старые воспоминания.
+5. Возвращай только действительно новые воспоминания в newMemories.
+6. Если нового важного события нет, верни пустой newMemories.
+7. Пиши кратко, но так, чтобы историю можно было продолжить спустя много сообщений.
+8. В групповой истории указывай, какие именно персонажи участвовали в событии.
+9. Не записывай действия или мысли пользователя, если он сам их не сообщил.
+
+Верни только корректный JSON следующей структуры:
+{
+  "summary": "Обновлённое краткое резюме всей истории",
+  "newMemories": [
+    {
+      "category": "Событие",
+      "text": "Краткое описание подтверждённого факта"
+    }
+  ]
+}
+
+Допустимые категории: Событие, Отношения, Обещание, Секрет, Персонаж, Место, Незавершённая линия.
+
+ПРЕДЫДУЩЕЕ РЕЗЮМЕ:
+${currentAutoMemory.summary || "Пока пусто."}
+
+УЖЕ СОХРАНЁННЫЕ ВОСПОМИНАНИЯ:
+${
+  currentAutoMemory.memories.length
+    ? currentAutoMemory.memories
+        .map((item, index) =>
+          `${index + 1}. [${item.category}] ${item.text}`
+        )
+        .join("\n")
+    : "Пока пусто."
+}
+
+ПОСЛЕДНИЕ СООБЩЕНИЯ:
+${safeMessages.slice(-24).map(m =>
+  `${m.role === "user" ? "Пользователь" : "Персонаж"}: ${m.content}`
+).join("\n\n")}
+
+ПОСЛЕДНИЙ ОТВЕТ ПЕРСОНАЖА:
+${reply}
+`;
+
+      const memoryResponse = await fetch(
+        "https://api.groq.com/openai/v1/chat/completions",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${apiKey}`
+          },
+          body: JSON.stringify({
+            model: "openai/gpt-oss-20b",
+            messages: [
+              {
+                role: "system",
+                content: "Ты аккуратный редактор памяти ролевых историй. Возвращай только JSON."
+              },
+              {
+                role: "user",
+                content: memoryPrompt
+              }
+            ],
+            temperature: 0.2,
+            max_tokens: 1200,
+            response_format: {
+              type: "json_object"
+            }
+          })
+        }
+      );
+
+      if (memoryResponse.ok) {
+        const memoryData = await memoryResponse.json();
+        let memoryText =
+          memoryData.choices?.[0]?.message?.content || "";
+
+        memoryText = memoryText
+          .replace(/^```json\s*/i, "")
+          .replace(/^```\s*/i, "")
+          .replace(/\s*```$/, "")
+          .trim();
+
+        const parsed = JSON.parse(memoryText);
+
+        if (
+          parsed &&
+          typeof parsed === "object"
+        ) {
+          if (
+            typeof parsed.summary === "string" &&
+            parsed.summary.trim()
+          ) {
+            updatedAutoMemory.summary =
+              parsed.summary.trim().slice(0, 5000);
+          }
+
+          const newMemories = Array.isArray(parsed.newMemories)
+            ? parsed.newMemories
+            : [];
+
+          for (const item of newMemories) {
+            if (
+              !item ||
+              typeof item.text !== "string" ||
+              !item.text.trim()
+            ) {
+              continue;
+            }
+
+            const cleanText = item.text.trim().slice(0, 1000);
+
+            const normalized = cleanText
+              .toLocaleLowerCase("ru-RU")
+              .replace(/\s+/g, " ");
+
+            const alreadyExists =
+              updatedAutoMemory.memories.some(existing => {
+                const existingText = existing.text
+                  .toLocaleLowerCase("ru-RU")
+                  .replace(/\s+/g, " ");
+
+                return existingText === normalized;
+              });
+
+            if (alreadyExists) continue;
+
+            // Не удаляем старые воспоминания автоматически.
+            // Если список переполнен, новые записи не добавляются.
+            if (updatedAutoMemory.memories.length >= 100) {
+              break;
+            }
+
+            const allowedCategories = [
+              "Событие",
+              "Отношения",
+              "Обещание",
+              "Секрет",
+              "Персонаж",
+              "Место",
+              "Незавершённая линия"
+            ];
+
+            const category = allowedCategories.includes(item.category)
+              ? item.category
+              : "Событие";
+
+            updatedAutoMemory.memories.push({
+              id:
+                Date.now().toString(36) +
+                Math.random().toString(36).slice(2, 8),
+              category,
+              text: cleanText,
+              createdAt: new Date().toISOString()
+            });
+          }
+        }
+      } else {
+        console.error(
+          "Automatic memory update failed:",
+          await memoryResponse.text()
+        );
+      }
+
+    } catch (memoryError) {
+      console.error("Automatic memory error:", memoryError);
+    }
+
+    return res.status(200).json({
+      reply: reply.trim(),
+      autoMemory: updatedAutoMemory
+    });
 
   } catch (error) {
     console.error("Chat handler error:", error);
@@ -260,3 +531,5 @@ ${memory.trim().slice(0, 12000)}
     });
   }
 }
+
+
