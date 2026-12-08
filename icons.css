@@ -1,0 +1,17 @@
+/* Roleplay Club — custom iPhone-style app icons */
+.app-icon{padding:0!important;overflow:hidden;border:0!important;border-radius:20px!important;background-size:cover!important;background-position:center!important;box-shadow:0 5px 13px #8f617d38, inset 0 1px 1px #ffffffaa!important}
+.app-icon svg,.dock button svg{display:none!important}
+.grid .app:nth-child(1) .app-icon{background-image:url('/icons/messages.svg')!important}
+.grid .app:nth-child(2) .app-icon{background-image:url('/icons/characters.svg')!important}
+.grid .app:nth-child(3) .app-icon{background-image:url('/icons/pinkstagram.svg')!important}
+.grid .app:nth-child(4) .app-icon{background-image:url('/icons/gallery.svg')!important}
+.grid .app:nth-child(5) .app-icon{background-image:url('/icons/melody.svg')!important}
+.grid .app:nth-child(6) .app-icon{background-image:url('/icons/diary.svg')!important}
+.grid .app:nth-child(7) .app-icon{background-image:url('/icons/contacts.svg')!important}
+.grid .app:nth-child(8) .app-icon{background-image:url('/icons/settings.svg')!important}
+.grid .app:nth-child(9) .app-icon{background-image:url('/icons/nekomi.svg')!important}
+.dock button{width:48px;height:48px;border-radius:15px;background-size:cover!important;background-position:center!important;box-shadow:0 3px 9px #8f617d28!important;padding:0!important}
+.dock button:nth-child(1){background-image:url('/icons/messages.svg')!important}
+.dock button:nth-child(2){background-image:url('/icons/pinkstagram.svg')!important}
+.dock button:nth-child(3){background-image:url('/icons/gallery.svg')!important}
+.dock button:nth-child(4){background-image:url('/icons/settings.svg')!important}
